@@ -7,7 +7,42 @@ import sys
 
 from sklearn.cluster import k_means
 
-import external.PyMiniSolvers.minisolvers as minisolvers
+try:
+    import external.PyMiniSolvers.minisolvers as minisolvers
+except ModuleNotFoundError:
+    from pysat.solvers import Minisat22 as _PySatMinisat22
+
+    class _PySatMinisatWrapper:
+        """Drop-in fallback for PyMiniSolvers.minisolvers.MinisatSolver using python-sat."""
+
+        def __init__(self):
+            self._solver = _PySatMinisat22()
+            self._n_vars = 0
+
+        def new_var(self, dvar: bool = True):
+            self._n_vars += 1
+            return self._n_vars
+
+        def add_clause(self, clause):
+            self._solver.add_clause([int(lit) for lit in clause])
+
+        def solve(self):
+            return self._solver.solve()
+
+        def get_model(self):
+            model = self._solver.get_model()
+            if model is None:
+                return None
+            return [1 if lit > 0 else 0 for lit in model[: self._n_vars]]
+
+        def __del__(self):
+            if hasattr(self, "_solver"):
+                self._solver.delete()
+
+    class _MinisolversModule:
+        MinisatSolver = _PySatMinisatWrapper
+
+    minisolvers = _MinisolversModule()
 import torch
 import subprocess
 
