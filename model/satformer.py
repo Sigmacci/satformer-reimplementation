@@ -11,10 +11,10 @@ class SATformer(nn.Module):
         self,
         d_model: int = 128,
         d_ff: int = 256,
-        num_heads: int = 4,
-        num_levels: int = 3,
-        gnn_rounds: int = 8,
-        window_size: int = 3,
+        num_heads: int = 8,
+        num_levels: int = 4,
+        gnn_rounds: int = 10,
+        window_size: int = 4,
         dropout: float = 0.1,
     ):
         super().__init__()
