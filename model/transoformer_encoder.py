@@ -59,7 +59,6 @@ class HierarchicalClauseTransformer(nn.Module):
             for _ in range(num_levels)
         ])
 
-        # Eq. (12): Cat(F^0, F^1, ..., F^L, G^{L*}) -> (L + 2) * d_model (3-layer MLP)
         self.mlp_sat = nn.Sequential(
             nn.Linear((num_levels + 2) * d_model, d_ff),
             nn.ReLU(),
@@ -70,7 +69,6 @@ class HierarchicalClauseTransformer(nn.Module):
             nn.Linear(d_ff, 1),
         )
 
-        # Task-clause head: predicts per-clause importance logits from H_hat^1 (3-layer MLP)
         self.clause_head = nn.Sequential(
             nn.Linear(d_model, d_ff),
             nn.ReLU(),
